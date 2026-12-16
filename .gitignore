@@ -67,3 +67,4 @@ desktop.ini
 
 # Training logs in outputs/ are committed (after the *.log rule above)
 !outputs/**/*.log
+results/combined/figures/training_curves/

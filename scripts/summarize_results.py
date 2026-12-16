@@ -24,7 +24,7 @@ MODELS = {
     "resnet50_finetune": ("ResNet-50 (pretrained)", "#2a78d6", "o"),
     "convnext_tiny_finetune": ("ConvNeXt-Tiny (pretrained)", "#eb6834", "s"),
     "small_cnn_scratch": ("SmallCNN (scratch)", "#1baf7a", "^"),
-    "vit_small_finetune_tuned": ("DeiT-S (pretrained)", "#eda100", "D"),
+    "vit_small_finetune_tuned": ("DeiT-S/16 (pretrained)", "#eda100", "D"),
     "small_vit_scratch_tuned": ("SmallViT (scratch)", "#e87ba4", "v"),
     "vit_small_finetune_noclip": ("DeiT-S (pretrained, lr 1e-4)", "#c9a34a", "D"),
     "small_vit_scratch_noclip": ("SmallViT (scratch, lr 1e-3)", "#c98aa6", "v"),
@@ -33,7 +33,7 @@ MODELS = {
     "resnet50_frozen": ("ResNet-50 (frozen backbone)", "#008300", "o"),
     "convnext_tiny_frozen": ("ConvNeXt-Tiny (frozen backbone)", "#6250d6", "s"),
     "resnet50_random": ("ResNet-50 (random init)", "#e34948", "o"),
-    "vit_small_frozen": ("DeiT-S (frozen backbone)", "#b07d00", "D"),
+    "vit_small_frozen": ("DeiT-S/16 (frozen backbone)", "#b07d00", "D"),
     "vit_small_random_tuned": ("ViT-S/16 (random init)", "#c2410c", "D"),
     "vit_small_random": ("ViT-S/16 (random init, lr 1e-3)", "#f0925e", "D"),
 }
@@ -208,7 +208,7 @@ def plot_learning_curve(table, baseline, fig_dir, augmentation="basic"):
     ax.minorticks_off()
     setup_axes(ax, f"Learning curve (augmentation: {augmentation})",
                "training data used (log scale)", "test accuracy (%)")
-    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK_2, loc="lower right")
+    ax.legend(frameon=False, fontsize=8.5, labelcolor=INK_2, loc="upper left", bbox_to_anchor=(1.12, 1))
     save(fig, fig_dir / f"learning_curve_{augmentation}.png")
 
 
@@ -428,12 +428,15 @@ def plot_ablation(table, fig_dir):
              ("resnet50_frozen", "ResNet-50 frozen backbone"),
              ("resnet50_random", "ResNet-50 random init"),
              ("convnext_tiny_finetune", "ConvNeXt-Tiny full fine-tune"),
-             ("convnext_tiny_frozen", "ConvNeXt-Tiny frozen backbone")]
+             ("convnext_tiny_frozen", "ConvNeXt-Tiny frozen backbone"),
+             ("vit_small_finetune_tuned", "DeiT-S/16 full fine-tune"),
+             ("vit_small_frozen", "DeiT-S/16 frozen backbone"),
+             ("vit_small_random_tuned", "ViT-S/16 random init")]
     data = table[(table["augmentation"] == "basic") & table["experiment"].isin([p[0] for p in pairs])]
     fractions = sorted(set(data["train_fraction"]) & {0.1, 1.0})
     if data["experiment"].nunique() < 2 or not fractions:
         return
-    fig, axes = plt.subplots(1, len(fractions), figsize=(6 * len(fractions), 3.6), squeeze=False)
+    fig, axes = plt.subplots(1, len(fractions), figsize=(6 * len(fractions), 4.8), squeeze=False)
     for ax, fraction in zip(axes[0], fractions):
         labels, values, errors, colors = [], [], [], []
         for experiment, label in pairs:
